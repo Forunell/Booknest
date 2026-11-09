@@ -1,0 +1,5 @@
+[
+  { "name": "Тестовий Гість", "method": "email", "contact": "guest@example.com", "consent": true },
+  { "name": "Демо Відвідувач", "method": "email", "contact": "barber-demo@example.org", "consent": true },
+  { "name": "Уявний Клієнт", "method": "phone", "contact": "+380000123456", "consent": true }
+]
