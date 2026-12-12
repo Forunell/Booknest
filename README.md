@@ -1,128 +1,32 @@
-# BookNest — ваш стиль, ваш час
+# BookNest
 
-Портфолио-проект на **React 19, TypeScript и Vite**: онлайн-запись в вымышленный барбершоп, перенос визита, симуляция оплаты и демоадминка. Интерфейс на украинском языке.
+**Demonstration Project · Appointment booking for a fictional barber studio**
 
-![BookNest — выбор услуги](docs/screenshots/01-services-desktop.png)
+A customer needs to see which times are still available and change a visit without calling the studio. BookNest carries the service, barber, duration and price through booking, simulated payment and rescheduling.
 
-## Запуск на Windows
+[Availability](docs/screenshots/02-time-desktop.png) · [Payment simulation](docs/screenshots/05-payment-desktop.png) · [Rescheduling](docs/screenshots/07-reschedule-desktop.png) · [Руководство на русском](README.ru.md)
 
-Дважды нажмите **`start.cmd`**, дождитесь запуска Vite и откройте **http://127.0.0.1:5173** в Edge или Chrome. Окно терминала должно оставаться открытым; `Ctrl+C` останавливает сервер. Скрипт использует локальный Node.js из `.tools`, если он есть, иначе установленный Node.js.
+<a href="docs/screenshots/01-services-desktop.png"><img src="docs/screenshots/01-services-desktop.png" width="560" alt="Service selection with durations, prices and a running booking summary"></a>
 
-Для копии из GitHub установите Node.js 22.16+ и выполните в PowerShell:
+## Run and review
 
-```powershell
-cd D:\proek\BOOKNEST
-npm.cmd ci
-npm.cmd run dev -- --port 5173 --strictPort
+Use Node.js 24 and npm from the repository root.
+
+```bash
+npm ci
+npm run dev -- --port 5173 --strictPort
 ```
 
-`npm.cmd` работает без изменения политики PowerShell для `npm.ps1`. Первичная установка зависимостей требует интернета. Само приложение не использует внешние API, шрифты или фотографии по сети.
+Open [BookNest locally](http://127.0.0.1:5173/). The interface is in Ukrainian.
 
-Не открывайте `index.html` двойным нажатием: нужен HTTP-сервер. Используйте один адрес и порт: `localhost` и `127.0.0.1` имеют разные локальные хранилища.
+1. Select a service, barber and available time. Enter fictional contact details.
+2. Try a payment simulation and inspect the [confirmation](docs/screenshots/06-confirmation-desktop.png).
+3. Open **Мої записи**, move the visit to another slot and check availability again. The [demo administration view](docs/screenshots/04-admin-desktop.png) also lets you adjust the schedule.
 
-### Production-сборка
+## Implementation and QA
 
-```powershell
-npm.cmd run build
-npm.cmd run preview -- --port 4173
-```
+React, TypeScript and Vite power the interface. [Booking rules](src/domain.ts) and [browser storage](src/storage.ts) are separate from the [payment simulation](src/Payment.tsx).
 
-Откройте http://127.0.0.1:4173. Сборка находится в `dist/`. Статическому хостингу нужен SPA fallback: `/my-bookings` и `/admin-demo` должны отдавать `index.html`. Репозиторий проекта: [Forunell/Booknest](https://github.com/Forunell/Booknest). Публикация сайта на внешнем хостинге не выполнялась.
+Run `npm test`, `npm run lint` and `npm run build`. Browser scenarios use `npm run test:e2e` with the browser specified in [Playwright configuration](playwright.config.ts). See the [QA report](QA_REPORT.md) and [mobile layout](docs/screenshots/09-services-mobile.png).
 
-## Возможности
-
-- Пять шагов: услуга → мастер → дата и время → контакты → оплата.
-- Сохранены исходные шесть услуг, три мастера, цены, описания и графики.
-- Оригинальные изображения студии и вымышленных мастеров.
-- Календарь отмечает доступные дни. Прошедшие даты запрещены; для выходных и заполненных дней показано объяснение.
-- Слоты каждые 15 минут с учётом длительности, графика, перерывов, выходных, записей и 10-минутного буфера. Услуга может закончиться ровно в момент закрытия.
-- Изменение услуги, даты или мастера сбрасывает выбранный слот. Доступность обновляется каждые 15 секунд и повторно проверяется при сохранении.
-- Валидация контактов и согласия, подтверждение с уникальным номером `BN-…`.
-- «Мої записи»: список, поиск по номеру, перенос на другую дату/время или к другому мастеру, отмена с подтверждением.
-- Перенос сохраняет ID, исходные цену, длительность и демооплату. Старое время освобождается только после успешного сохранения нового. Отменённый или уже начавшийся визит переносить нельзя.
-- `/admin-demo`: день/неделя, фильтр мастера, просмотр оплаты, отмена, редактирование услуг и графиков.
-- Сохранение в localStorage, синхронизация вкладок, обработка ошибок и повреждения хранилища.
-- Адаптивность, видимый клавиатурный фокус, подписи полей, aria-live, ссылка перехода к содержимому и reduced motion.
-
-## Демонстрационная оплата
-
-**«Демонстраційний режим. Реальні кошти не списуються».** Без карт, настоящего шлюза и внешней банковской авторизации.
-
-| Способ | Сейчас, для услуги 550 ₴ | После визита |
-| --- | ---: | ---: |
-| После посещения | 0 ₴ | 550 ₴ |
-| Предоплата 20%, симуляция | 110 ₴ | 440 ₴ |
-| Полная оплата, симуляция | 550 ₴ | 0 ₴ |
-
-Можно выбрать исход тестовой операции: успех или отклонение. Во время ожидания доступна отмена. Отклонение, отмена и выход с шага до окончания симуляции не создают бронь. Повторная попытка не требует повторного ввода контактов.
-
-Оплата и бронь сохраняются одной локальной транзакцией; конфликт времени не оставляет отдельной «оплаты». Отмена оплаченного визита показывает симуляцию возврата, повторная отмена не увеличивает сумму. Предоплата округляется до копеек. Последующее изменение прайса не меняет уже созданную бронь.
-
-## Быстрая демонстрация
-
-1. Выберите «Чоловіча стрижка», Марко, будущий рабочий день и слот.
-2. Введите `Тестовий Гість`, `guest@example.com`, отметьте согласие.
-3. Выберите предоплату 20%; проверьте сначала отклонение, затем успех.
-4. В «Мої записи» перенесите визит к Олексію на рабочий день.
-5. Перезагрузите страницу, проверьте сохранение. Отмените визит и посмотрите тестовый возврат.
-6. Откройте «Демо-панель» внизу страницы и выберите дату визита.
-
-Тестовый телефон: `+380000123456`. Разрешены email на `example.com`, `example.org`, `example.net` и телефоны с префиксом `+380000`. Ограничения сохранены из исходного проекта; реальные контакты не требуются.
-
-## Проверки
-
-```powershell
-npm.cmd run test
-npm.cmd run test:e2e
-npm.cmd run lint
-npm.cmd run build
-```
-
-E2E используют установленный Microsoft Edge в headless-режиме, запускают Vite и создают скриншоты. HTML-отчёт: `playwright-report/index.html`, трассы ошибок: `test-results/`.
-
-07.11.2026: **41 unit-тест и 12 E2E-сценариев прошли**, ESLint и production build без ошибок. Подробности: [QA_REPORT.md](QA_REPORT.md).
-
-## Структура
-
-```text
-src/App.tsx        — запись, календарь, подтверждение и управление визитами
-src/Payment.tsx    — симуляция оплаты и отмена ожидающей операции
-src/domain.ts     — Zod, доступность, бронирование, расчёт и перенос
-src/storage.ts    — localStorage и Web Locks
-src/Admin.tsx      — демоадминка, графики и услуги
-src/Art.tsx        — собственные иконки и портреты
-src/styles.css    — базовые компоненты и адаптивная сетка
-src/theme.css     — тёмная тема, токены и новые компоненты
-public/images/    — оптимизированные WebP
-docs/artwork/     — оригиналы сгенерированных изображений
-docs/screenshots/ — реальные скриншоты приложения
-tests/            — unit и E2E
-```
-
-## Дизайн и портфолио
-
-Визуальный ориентир — предоставленный макет: графитовый фон, золото, крупная антиква, карточки и сводка справа. Логотип и иконки собственные; чужой исходный код не использован. Шрифты — системные Segoe UI/Arial и Georgia.
-
-Изображения созданы встроенным imagegen для демо. Люди и студия вымышлены. Два WebP вместе занимают около **349 КБ** вместо 4,42 МБ PNG. Промпты и происхождение: [docs/ASSETS.md](docs/ASSETS.md).
-
-- [Услуги, desktop](docs/screenshots/01-services-desktop.png)
-- [Календарь и время](docs/screenshots/02-time-desktop.png)
-- [Календарь, mobile](docs/screenshots/03-mobile.png)
-- [Админка](docs/screenshots/04-admin-desktop.png)
-- [Демооплата](docs/screenshots/05-payment-desktop.png)
-- [Подтверждение](docs/screenshots/06-confirmation-desktop.png)
-- [Перенос](docs/screenshots/07-reschedule-desktop.png)
-- [Мастера](docs/screenshots/08-masters-desktop.png)
-- [Услуги, mobile](docs/screenshots/09-services-mobile.png)
-
-Текст кейса для Freelancehunt: [portfolio-case.md](portfolio-case.md).
-
-## Ограничения
-
-Frontend без сервера и настоящей авторизации. Админка открыта и помечена как демонстрационная. Данные не шифруются и доступны пользователю браузера. SMS и email не отправляются.
-
-Ключ `booknest.demo.v1` сохранён: старые брони без payment читаются как оплата после визита. Существующие записи и настройки не очищаются при обновлении.
-
-**Защита от двойной брони действует только между вкладками одного профиля браузера и origin.** Изменения используют Web Locks и повторно читают последнее состояние. Без Web Locks сохранение отклоняется с объяснением. Разные браузеры, устройства и адреса имеют независимые расписания. Для реального сервиса нужен backend с атомарным контролем конфликтов и авторизацией.
-
-Время — в часовом поясе браузера. Очистка данных сайта удаляет записи. Незавершённый мастер записи и ожидающая оплата не восстанавливаются после reload; подтверждённые брони сохраняются. Safari, Firefox и реальные мобильные устройства не тестировались.
+Bookings stay in the current browser profile. The demo makes no charges, reserves no real appointments and provides no shared server-side calendar.
